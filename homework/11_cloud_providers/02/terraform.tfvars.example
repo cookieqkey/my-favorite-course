@@ -1,0 +1,13 @@
+cloud_id             = "<YOUR_CLOUD_ID>"
+folder_id            = "<YOUR_FOLDER_ID>"
+zone                 = "ru-central1-a"
+vm_user              = "ubuntu"
+ssh_public_key_path  = "~/.ssh/id_ed25519.pub"
+admin_cidr            = "<YOUR_PUBLIC_IP>/32"
+nat_image_id          = "fd80mrhj8fl2oe87o4e1"
+preemptible = true
+# обязательно задать уникальное имя бакета
+bucket_name = "e8c09e17-58cd-4423-b456-b0bae6b231ce"
+
+# рекомендуемый в задании id для LAMP
+lamp_image_id = "fd827b91d99psvq5fjit"
