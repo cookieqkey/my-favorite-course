@@ -15,6 +15,13 @@ resource "yandex_resourcemanager_folder_iam_member" "instance_group_load_balance
   member    = "serviceAccount:${yandex_iam_service_account.instance_group.id}"
 }
 
+# общая роль editor на весь каталог folder_id для создания группы instance_group как таковой, без нее не создается группа, хотя по идее нужны только compute.editor и load-balancer.editor (?)
+resource "yandex_resourcemanager_folder_iam_member" "folder_editor" {
+  folder_id = var.folder_id
+  role      = "editor"
+  member    = "serviceAccount:${yandex_iam_service_account.instance_group.id}"
+}
+
 resource "yandex_compute_instance_group" "lamp" {
   name                = "lamp-instance-group"
   folder_id           = var.folder_id
@@ -106,6 +113,7 @@ resource "yandex_compute_instance_group" "lamp" {
   depends_on = [
     yandex_resourcemanager_folder_iam_member.instance_group_compute_editor,
     yandex_resourcemanager_folder_iam_member.instance_group_load_balancer_editor,
+    yandex_resourcemanager_folder_iam_member.folder_editor,
     yandex_storage_object.demo_image
   ]
 }
