@@ -1,0 +1,110 @@
+import requests
+import uuid
+import urllib3
+import os
+import json
+import time
+
+from dotenv import load_dotenv
+load_dotenv()
+api_key = os.getenv("my-little-api-key")
+print(f'Ключ GigaChat загружен: {api_key[:5] if api_key else "Не найден"}...')
+
+# Тип доступа
+SCOPE = "GIGACHAT_API_PERS"
+
+# Выбранная модель
+MODEL = "GigaChat-4-708B-A41B"
+
+# Отключение SSL для тестирования
+urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+def ask_gigachat(question):
+
+#    token = get_access_token()
+
+    url = "https://api.aistudio.giga.chat/v1/chat/completions"
+
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "Authorization": f"Bearer {api_key}"
+    }
+
+    payload = {
+        "model": MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": "Ты ювелир"
+            },
+            {
+                "role": "user",
+                "content": question
+            }
+        ],
+        "temperature": 0.7,
+        "max_tokens": 1024
+    }
+
+    response = requests.post(
+        url,
+        headers=headers,
+        json=payload,
+        verify=False,
+        timeout=120
+    )
+
+    response.raise_for_status()
+
+    result = response.json()
+
+    return result["choices"][0]["message"]["content"]
+
+def main():
+
+    print("=" * 55)
+    print("GIGACHAT CONSOLE")
+    print("Модель:", MODEL)
+    print("Для выхода напишите: exit")
+    print("=" * 55)
+
+    while True:
+
+        question = input("\nВы: ").strip()
+
+        if question.lower() in ["exit", "quit", "выход"]:
+            print("Завершение работы.")
+            break
+
+        if not question:
+            continue
+
+        try:
+
+            print("\nGigaChat генерирует ответ...")
+
+            answer = ask_gigachat(question)
+
+            print("\nGigaChat:")
+            print(answer)
+
+        except requests.exceptions.HTTPError as error:
+
+            print("\nОшибка HTTP:")
+            print(error.response.status_code)
+            print(error.response.text)
+
+        except requests.exceptions.RequestException as error:
+
+            print("\nОшибка соединения:")
+            print(error)
+
+        except Exception as error:
+
+            print("\nОшибка:")
+            print(error)
+
+
+if __name__ == "__main__":
+    main()
